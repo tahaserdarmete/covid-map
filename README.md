@@ -1,4 +1,4 @@
-🦠 Covid Map — React Unit Testing Starter Project
+## 🦠 Covid Map — React Unit Testing Starter Project
 
 This project is a Covid Map application developed with React, Redux Toolkit, React Simple Maps, TailwindCSS, Vite, and the Jest / React Testing Library.
 
