@@ -2,6 +2,7 @@
 import {render, screen, waitFor} from "@testing-library/react";
 import {totalApi} from "../utils/api";
 import Statistics from "../pages/home/statistics";
+import {mockStatisticsData} from "../utils/constants";
 
 // api istediğini atana get fonksiyonu yerine sahte bir fonksiyon koy(mock)
 jest.mock("../utils/api", () => ({
@@ -10,7 +11,7 @@ jest.mock("../utils/api", () => ({
 
 /* 
  ! Mock
- ? Yazdığımız testlerde aği istekleri gibi dış etkenlerden tamamen bağımsız olmalı, yani api'den gelecek olan cevap testin sonucunu etkilelememeli
+ ? Yazdığımız testlerde api istekleri gibi dış etkenlerden tamamen bağımsız olmalı, yani api'den gelecek olan cevap testin sonucunu etkilelememeli
  ? Yani api'den yanıt geliyor mu testi değil,  o yanıt gelince arayüz doğru şekilde güncelleniyor mu testleri yapacağız
  ? API isteği atan fonksiyonu "mock" layıp apinin döndüreceği cevabı biz belirleyeceğiz. Bu sayede test ortamında gerçek api isteği atmadan sahte verilerle arayüz güncellemelerini test edebileceğiz
 */
@@ -33,8 +34,24 @@ test("api'dan hata gelirse ekrana hata mesajı gelir", async () => {
   // bileşeni renderla
   render(<Statistics />);
 
-  // ekrana hata mesajı geliyor mu
-  waitFor(() => screen.getByText("Üzgünüz bir hata oluştu"));
+  // belirli bir sürenin ardından ekrana hata mesajı geliyor mu kontrol et
+  // waitFor: fonksiyonda verilen olay gerçekleşene kadar bir süre bekler
+  //  ekrana hata mesajı geliyor mu
+  await waitFor(() => screen.getByText("Üzgünüz bir hata oluştu"));
 });
 
-test("api'dan veri gelirse ekrana istatistikler gelir", () => {});
+test("api'dan veri gelirse ekrana istatistikler gelir", async () => {
+  // mock fonksiyonu çağrıldığında istatistik verisini döndür
+  totalApi.get.mockResolvedValue({data: mockStatisticsData});
+
+  // bileşeni renderla
+  render(<Statistics />);
+
+  // api isteğinin atılmasını bekle
+  await waitFor(() => expect(totalApi.get).toHaveBeenCalled());
+
+  // ekrana veriler geldi mi
+  screen.getByText("Toplam Vaka");
+  screen.getByText("Aktif Vaka");
+  screen.getByText("Toplam Vefat");
+});
